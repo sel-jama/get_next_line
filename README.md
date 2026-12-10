@@ -1,25 +1,34 @@
-# Get Next Line
+# `char *get_next_line(int fd)`
 
-> C · Buffered I/O · File descriptors
+Read one allocated line from an open file descriptor. A returned line retains its newline when present. The caller frees each successful result and stops on `NULL`.
 
-A 42 C exercise that reads one line at a time from a file descriptor, buffering bytes that belong to the next line.
+| Input bytes | First call | Second call | Third call |
+| --- | --- | --- | --- |
+| `red\nblue` | `"red\n"` | `"blue"` | `NULL` |
 
-![Reading past a line. One read can span a newline. Keep the suffix for the next call.](docs/project-diagram.svg)
+A read can fetch bytes on both sides of a newline. The function keeps the suffix for the next call in one saved buffer. Read one descriptor through to EOF before switching to another.
 
-## Interface
+### Read standard input
+
+Save this as `main.c` alongside the sources.
 
 ~~~c
-char *get_next_line(int fd);
+#include "get_next_line.h"
+
+int main(void)
+{
+    char *line;
+    while ((line = get_next_line(0)) != NULL) {
+        fputs(line, stdout);
+        free(line);
+    }
+    return 0;
+}
 ~~~
 
-Pass an open file descriptor. Each successful call returns a heap-allocated line, including the newline when present. Free it after use. A `NULL` result ends the read loop.
-
-## Use it in a C program
-
-Include [`get_next_line.h`](get_next_line.h) and compile both source files alongside your own program. This checkout has no standalone entry point.
-
-~~~bash
-cc -D BUFFER_SIZE=32 main.c get_next_line.c get_next_line_utils.c -o read_lines
+~~~sh
+cc -D BUFFER_SIZE=8 main.c get_next_line.c get_next_line_utils.c -o read_lines
+printf 'red\nblue' | ./read_lines
 ~~~
 
-[`get_next_line.c`](get_next_line.c) contains the read and buffering logic. The implementation uses one saved buffer, so read a single descriptor through to EOF before switching streams.
+[Implementation](get_next_line.c) · [Header](get_next_line.h)
