@@ -4,6 +4,8 @@
 
 A 42 C exercise that reads one line at a time from a file descriptor, buffering bytes that belong to the next line.
 
+![Reading past a line. One read can span a newline. Keep the suffix for the next call.](docs/project-diagram.svg)
+
 ## Interface
 
 ~~~c
