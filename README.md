@@ -27,8 +27,10 @@ int main(void)
 ~~~
 
 ~~~sh
-cc -D BUFFER_SIZE=8 main.c get_next_line.c get_next_line_utils.c -o read_lines
+cc -include stdint.h -D BUFFER_SIZE=8 main.c get_next_line.c get_next_line_utils.c -o read_lines
 printf 'red\nblue' | ./read_lines
 ~~~
+
+The build command includes `stdint.h` so the utility source can use `SIZE_MAX` on Linux.
 
 [Implementation](get_next_line.c) · [Header](get_next_line.h)
